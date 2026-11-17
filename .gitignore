@@ -16,6 +16,7 @@ __pycache__/
 # Downloaded / extracted data (keep the folder, ignore the contents)
 data/*
 !data/.gitkeep
+!data/stress_claims.csv
 
 # Local outputs (keep the folder)
 outputs/*
