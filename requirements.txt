@@ -4,3 +4,7 @@ rank-bm25>=0.2.2
 # Dense retrieval (MiniLM embeddings)
 sentence-transformers>=2.2.0
 numpy>=1.24.0
+
+# Analysis / figures
+pandas>=2.0.0
+matplotlib>=3.7.0
