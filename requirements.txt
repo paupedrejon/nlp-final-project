@@ -1,2 +1,6 @@
-# Retrieval / indexing
+# Sparse retrieval
 rank-bm25>=0.2.2
+
+# Dense retrieval (MiniLM embeddings)
+sentence-transformers>=2.2.0
+numpy>=1.24.0
