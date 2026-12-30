@@ -1,7 +1,7 @@
 """
 Evaluate BM25 on SciFact training claims that have evidence.
 
-Computes Recall@1/5/10 and MRR, prints a short summary, and writes
+Computes Hit@1/5/10 and MRR, prints a short summary, and writes
 one CSV row per claim to outputs/bm25_train_results.csv.
 
 Usage:
@@ -21,7 +21,7 @@ from src.bm25 import BM25Retriever
 from src.data import load_claims, load_corpus
 from src.evaluation import (
     first_relevant_rank,
-    mean_recall_at_k,
+    mean_hit_at_k,
     mean_reciprocal_rank,
     summarize_ranks,
 )
@@ -88,9 +88,9 @@ def main() -> None:
             print(f"  {i}/{len(eval_claims)}")
 
     # --- metrics ---
-    recall1 = mean_recall_at_k(ranked_lists, gold_lists, k=1)
-    recall5 = mean_recall_at_k(ranked_lists, gold_lists, k=5)
-    recall10 = mean_recall_at_k(ranked_lists, gold_lists, k=10)
+    hit1 = mean_hit_at_k(ranked_lists, gold_lists, k=1)
+    hit5 = mean_hit_at_k(ranked_lists, gold_lists, k=5)
+    hit10 = mean_hit_at_k(ranked_lists, gold_lists, k=10)
     mrr = mean_reciprocal_rank(ranked_lists, gold_lists)
     rank_stats = summarize_ranks(best_ranks)
 
@@ -98,9 +98,9 @@ def main() -> None:
     print("BM25 evaluation (train claims with evidence)")
     print("=" * 60)
     print(f"Evaluated claims:              {len(eval_claims)}")
-    print(f"Recall@1:                      {recall1:.4f}")
-    print(f"Recall@5:                      {recall5:.4f}")
-    print(f"Recall@10:                     {recall10:.4f}")
+    print(f"Hit@1:                      {hit1:.4f}")
+    print(f"Hit@5:                      {hit5:.4f}")
+    print(f"Hit@10:                     {hit10:.4f}")
     print(f"MRR:                           {mrr:.4f}")
     print(f"Avg rank (first relevant):     {rank_stats['avg_rank']:.2f}")
     print(f"Median rank (first relevant):  {rank_stats['median_rank']:.2f}")

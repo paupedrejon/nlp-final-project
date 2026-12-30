@@ -20,7 +20,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from src.bm25 import BM25Retriever
 from src.data import load_claims, load_corpus
 from src.dense import DenseRetriever
-from src.evaluation import mean_recall_at_k, mean_reciprocal_rank
+from src.evaluation import mean_hit_at_k, mean_reciprocal_rank
 from src.hybrid import HybridRetriever
 
 STRESS_CSV = PROJECT_ROOT / "data" / "stress_claims.csv"
@@ -69,9 +69,9 @@ def metrics_for(
     gold_lists: list[list[int]],
 ) -> dict[str, float]:
     return {
-        "recall@1": mean_recall_at_k(ranked_lists, gold_lists, k=1),
-        "recall@5": mean_recall_at_k(ranked_lists, gold_lists, k=5),
-        "recall@10": mean_recall_at_k(ranked_lists, gold_lists, k=10),
+        "hit@1": mean_hit_at_k(ranked_lists, gold_lists, k=1),
+        "hit@5": mean_hit_at_k(ranked_lists, gold_lists, k=5),
+        "hit@10": mean_hit_at_k(ranked_lists, gold_lists, k=10),
         "mrr": mean_reciprocal_rank(ranked_lists, gold_lists),
     }
 
@@ -80,15 +80,15 @@ def print_table(title: str, metrics: dict[str, dict[str, float]]) -> None:
     print("\n" + "=" * 62)
     print(title)
     print("=" * 62)
-    print(f"{'Retriever':<10}  {'R@1':>7}  {'R@5':>7}  {'R@10':>7}  {'MRR':>7}")
+    print(f"{'Retriever':<10}  {'H@1':>7}  {'H@5':>7}  {'H@10':>7}  {'MRR':>7}")
     print("-" * 62)
     for name in RETRIEVERS:
         m = metrics[name]
         print(
             f"{name.upper():<10}  "
-            f"{m['recall@1']:7.4f}  "
-            f"{m['recall@5']:7.4f}  "
-            f"{m['recall@10']:7.4f}  "
+            f"{m['hit@1']:7.4f}  "
+            f"{m['hit@5']:7.4f}  "
+            f"{m['hit@10']:7.4f}  "
             f"{m['mrr']:7.4f}"
         )
     print("=" * 62)
@@ -101,15 +101,15 @@ def print_drop(
     print("\n" + "=" * 62)
     print("Drop (paraphrased - original)  [negative = worse on paraphrase]")
     print("=" * 62)
-    print(f"{'Retriever':<10}  {'R@1':>7}  {'R@5':>7}  {'R@10':>7}  {'MRR':>7}")
+    print(f"{'Retriever':<10}  {'H@1':>7}  {'H@5':>7}  {'H@10':>7}  {'MRR':>7}")
     print("-" * 62)
     for name in RETRIEVERS:
         o, p = original[name], paraphrased[name]
         print(
             f"{name.upper():<10}  "
-            f"{p['recall@1'] - o['recall@1']:+7.4f}  "
-            f"{p['recall@5'] - o['recall@5']:+7.4f}  "
-            f"{p['recall@10'] - o['recall@10']:+7.4f}  "
+            f"{p['hit@1'] - o['hit@1']:+7.4f}  "
+            f"{p['hit@5'] - o['hit@5']:+7.4f}  "
+            f"{p['hit@10'] - o['hit@10']:+7.4f}  "
             f"{p['mrr'] - o['mrr']:+7.4f}"
         )
     print("=" * 62)

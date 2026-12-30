@@ -33,7 +33,7 @@ def recall_at_k(
     k: int,
 ) -> float:
     """
-    Recall@k for one claim: 1.0 if any gold doc is in the top-k, else 0.0.
+    Legacy Hit@k for one claim: 1.0 if any gold doc is in the top-k, else 0.0.
     (Legacy function implementing Hit@K; retained for compatibility.)
     """
     gold = set(gold_doc_ids)
@@ -59,7 +59,7 @@ def mean_recall_at_k(
     gold_lists: Sequence[Iterable[int]],
     k: int,
 ) -> float:
-    """Average Recall@k over many claims."""
+    """Legacy mean Hit@k over many claims."""
     scores = [
         recall_at_k(ranked, gold, k)
         for ranked, gold in zip(ranked_lists, gold_lists)

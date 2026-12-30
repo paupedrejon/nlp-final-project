@@ -21,7 +21,7 @@ from src.data import load_claims, load_corpus
 from src.dense import DenseRetriever
 from src.evaluation import (
     first_relevant_rank,
-    mean_recall_at_k,
+    mean_hit_at_k,
     mean_reciprocal_rank,
     summarize_ranks,
 )
@@ -86,9 +86,9 @@ def main() -> None:
         if i % 50 == 0 or i == len(eval_claims):
             print(f"  {i}/{len(eval_claims)}")
 
-    recall1 = mean_recall_at_k(ranked_lists, gold_lists, k=1)
-    recall5 = mean_recall_at_k(ranked_lists, gold_lists, k=5)
-    recall10 = mean_recall_at_k(ranked_lists, gold_lists, k=10)
+    hit1 = mean_hit_at_k(ranked_lists, gold_lists, k=1)
+    hit5 = mean_hit_at_k(ranked_lists, gold_lists, k=5)
+    hit10 = mean_hit_at_k(ranked_lists, gold_lists, k=10)
     mrr = mean_reciprocal_rank(ranked_lists, gold_lists)
     rank_stats = summarize_ranks(best_ranks)
 
@@ -97,9 +97,9 @@ def main() -> None:
     print("Model: sentence-transformers/all-MiniLM-L6-v2")
     print("=" * 60)
     print(f"Evaluated claims:              {len(eval_claims)}")
-    print(f"Recall@1:                      {recall1:.4f}")
-    print(f"Recall@5:                      {recall5:.4f}")
-    print(f"Recall@10:                     {recall10:.4f}")
+    print(f"Hit@1:                      {hit1:.4f}")
+    print(f"Hit@5:                      {hit5:.4f}")
+    print(f"Hit@10:                     {hit10:.4f}")
     print(f"MRR:                           {mrr:.4f}")
     print(f"Avg rank (first relevant):     {rank_stats['avg_rank']:.2f}")
     print(f"Median rank (first relevant):  {rank_stats['median_rank']:.2f}")

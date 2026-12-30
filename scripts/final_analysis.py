@@ -34,20 +34,20 @@ PRED_LABELS = ["SUPPORT", "CONTRADICT", "NEUTRAL"]
 # ---------------------------------------------------------------------------
 
 def retrieval_metrics_from_dev(csv_path: Path) -> dict[str, float]:
-    """Compute R@1/5/10 and MRR from best_gold_rank column."""
+    """Compute H@1/5/10 and MRR from best_gold_rank column."""
     df = pd.read_csv(csv_path)
     ranks = df["best_gold_rank"].astype(float)
     return {
-        "recall@1": float((ranks <= 1).mean()),
-        "recall@5": float((ranks <= 5).mean()),
-        "recall@10": float((ranks <= 10).mean()),
+        "hit@1": float((ranks <= 1).mean()),
+        "hit@5": float((ranks <= 5).mean()),
+        "hit@10": float((ranks <= 10).mean()),
         "mrr": float((1.0 / ranks).mean()),
         "n": int(len(df)),
     }
 
 
 def stress_r5_by_retriever(df: pd.DataFrame) -> dict[str, dict[str, float]]:
-    """Recall@5 for original / paraphrased, per retriever."""
+    """Hit@5 for original / paraphrased, per retriever."""
     out: dict[str, dict[str, float]] = {}
     for retriever in RETRIEVERS:
         sub = df[df["retriever"] == retriever]
@@ -59,7 +59,7 @@ def stress_r5_by_retriever(df: pd.DataFrame) -> dict[str, dict[str, float]]:
 
 
 # ---------------------------------------------------------------------------
-# 1) Retrieval error analysis (stress, Recall@5)
+# 1) Retrieval error analysis (stress, Hit@5)
 # ---------------------------------------------------------------------------
 
 def hit_transitions(df: pd.DataFrame, retriever: str) -> dict[str, list[int]]:
@@ -173,8 +173,8 @@ def setup_style() -> None:
 
 
 def fig1_dev_retrieval(dev_metrics: dict[str, dict[str, float]], path: Path) -> None:
-    metrics = ["recall@1", "recall@5", "recall@10", "mrr"]
-    labels = ["Recall@1", "Recall@5", "Recall@10", "MRR"]
+    metrics = ["hit@1", "hit@5", "hit@10", "mrr"]
+    labels = ["Hit@1", "Hit@5", "Hit@10", "MRR"]
     x = np.arange(len(metrics))
     width = 0.25
 
@@ -227,7 +227,7 @@ def fig2_paraphrase(r5: dict[str, dict[str, float]], path: Path) -> None:
     ax.set_xticks(x)
     ax.set_xticklabels([r.upper() for r in RETRIEVERS])
     ax.set_ylim(0, 1.08)
-    ax.set_ylabel("Recall@5")
+    ax.set_ylabel("Hit@5")
     ax.set_title("Paraphrase robustness (stress test, n=100)")
     ax.legend(frameon=False)
     fig.tight_layout()
@@ -314,22 +314,22 @@ def main() -> None:
     print("=" * 72)
 
     print("\n--- Dev retrieval metrics ---")
-    print(f"{'Retriever':<10} {'R@1':>7} {'R@5':>7} {'R@10':>7} {'MRR':>7} {'n':>5}")
+    print(f"{'Retriever':<10} {'H@1':>7} {'H@5':>7} {'H@10':>7} {'MRR':>7} {'n':>5}")
     for r in RETRIEVERS:
         m = dev_metrics[r]
         print(
-            f"{r.upper():<10} {m['recall@1']:7.4f} {m['recall@5']:7.4f} "
-            f"{m['recall@10']:7.4f} {m['mrr']:7.4f} {m['n']:5d}"
+            f"{r.upper():<10} {m['hit@1']:7.4f} {m['hit@5']:7.4f} "
+            f"{m['hit@10']:7.4f} {m['mrr']:7.4f} {m['n']:5d}"
         )
 
-    print("\n--- Stress Recall@5 ---")
+    print("\n--- Stress Hit@5 ---")
     print(f"{'Retriever':<10} {'Original':>10} {'Paraphrased':>12} {'Drop':>8}")
     for r in RETRIEVERS:
         o, p = r5[r]["original"], r5[r]["paraphrased"]
         print(f"{r.upper():<10} {o:10.4f} {p:12.4f} {p - o:+8.4f}")
 
     print("\n" + "=" * 72)
-    print("1) RETRIEVAL ERROR ANALYSIS (stress, Recall@5)")
+    print("1) RETRIEVAL ERROR ANALYSIS (stress, Hit@5)")
     print("=" * 72)
 
     for r in RETRIEVERS:
@@ -393,7 +393,7 @@ def main() -> None:
     # ========================= JSON =========================
     summary = {
         "dev_retrieval": dev_metrics,
-        "stress_recall@5": r5,
+        "stress_hit@5": r5,
         "stress_transitions_r@5": {
             r: {k: {"count": len(v), "claim_ids": v} for k, v in transitions[r].items()}
             for r in RETRIEVERS
