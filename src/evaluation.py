@@ -34,7 +34,7 @@ def recall_at_k(
 ) -> float:
     """
     Recall@k for one claim: 1.0 if any gold doc is in the top-k, else 0.0.
-    (Common binary definition for document retrieval on SciFact-style tasks.)
+    (Legacy function implementing Hit@K; retained for compatibility.)
     """
     gold = set(gold_doc_ids)
     if not gold:
@@ -87,3 +87,30 @@ def summarize_ranks(ranks: Sequence[int]) -> dict[str, float]:
         "avg_rank": float(mean(ranks)),
         "median_rank": float(median(ranks)),
     }
+
+
+def hit_at_k(ranked_doc_ids, gold_doc_ids, k):
+    """1 if at least one relevant document is retrieved."""
+    return recall_at_k(ranked_doc_ids, gold_doc_ids, k)
+
+
+def mean_hit_at_k(ranked_lists, gold_lists, k):
+    """Mean Hit@K across queries."""
+    return mean_recall_at_k(ranked_lists, gold_lists, k)
+
+
+def document_recall_at_k(ranked_doc_ids, gold_doc_ids, k):
+    """Fraction of all relevant documents retrieved in the top K."""
+    gold = set(gold_doc_ids)
+    if not gold:
+        return 0.0
+    return len(gold.intersection(ranked_doc_ids[:k])) / len(gold)
+
+
+def mean_document_recall_at_k(ranked_lists, gold_lists, k):
+    """Macro-average document Recall@K across queries."""
+    scores = [
+        document_recall_at_k(ranked, gold, k)
+        for ranked, gold in zip(ranked_lists, gold_lists)
+    ]
+    return mean(scores) if scores else 0.0
