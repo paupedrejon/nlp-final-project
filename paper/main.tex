@@ -1,244 +1,275 @@
-\documentclass[10pt,twocolumn]{article}
-
+\documentclass[10pt,twocolumn,a4paper]{article}
 \usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
 \usepackage{times}
+\usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{natbib}
 
 \title{Lexical, Dense and Hybrid Retrieval under Paraphrasing for Scientific Fact-Checking}
 \author{Pau Pedrej\'on\\
-NLP Final Project}
+Natural Language Processing Final Project\\
+Universit\`a degli Studi di Milano}
 \date{}
 
 \begin{document}
+\raggedbottom
 \maketitle
 
 \begin{abstract}
-Scientific fact-checking requires retrieving evidence documents for claims that may be phrased in many ways.
-We compare lexical (BM25), dense (MiniLM) and hybrid retrieval on SciFact~\cite{wadden2020scifact}, and test robustness with a 100-claim paraphrase stress set.
-Hybrid retrieval obtains the strongest development results (Recall@10~$=$~$0.9628$, MRR~$=$~$0.8419$).
-In the stress sample, dense retrieval is more stable under rewording than BM25, while hybrid remains strongest overall.
-An off-the-shelf NLI verifier reaches only $0.3580$ accuracy on gold evidence, mainly by overpredicting NEUTRAL.
+Scientific fact-checking requires retrieving evidence documents for claims that may be phrased in different ways. We compare lexical (BM25), dense (MiniLM) and equal-weight hybrid retrieval on SciFact~\citep{wadden2020scifact}. On 188 development claims with evidence, hybrid leads on all reported Hit@K and document Recall@K cutoffs (Hit@10 $=0.9628$, Recall@10 $=0.9548$, MRR $=0.8419$). A 100-claim paraphrase stress test and a post-hoc wording review show complementary lexical and semantic behavior: dense Hit@5 rises from $0.85$ to $0.89$, BM25 drops from $0.91$ to $0.87$, and hybrid remains highest ($0.96$ on initial and $0.95$ on reviewed paraphrases). Independently of retrieval, two pretrained NLI verifiers are compared on 338 gold evidence annotations. The larger model reaches $0.4556$ accuracy in the standard three-way setting and $0.8018$ when restricted to support or contradiction. The latter is conditional on gold evidence, not end-to-end verification.
 \end{abstract}
 
 \section{Introduction}
-Scientific fact-checking benchmarks such as SciFact often formulate evidence retrieval over scientific abstracts.
-Small wording changes can still affect which documents a retriever returns, especially for lexical methods that rely on exact term overlap.
-Dense retrievers may be less sensitive to surface form, but they can miss exact entities or rare technical terms that BM25 captures well.
-A hybrid combination is therefore a natural baseline when both signals are available.
 
-This project studies retrieval for scientific fact-checking on SciFact~\cite{wadden2020scifact}.
-We compare three simple retrievers---BM25, a pretrained dense encoder, and a fixed hybrid combination---and measure how performance changes when claims are paraphrased.
-We also report an independent verification baseline that classifies gold evidence sentences with an off-the-shelf NLI model.
-The goal is not to introduce a new architecture, but to quantify how far simple, reproducible components go on SciFact and where they fail.
+Scientific fact-checking involves at least two problems: finding evidence relevant to a claim and determining what that evidence implies. In scientific literature, abstracts may use different terminology from the claim, even when they discuss the same phenomenon. Lexical retrieval can be sensitive to such wording changes, while dense retrieval may miss rare technical entities. Combining these approaches is a simple way to exploit both signals.
+
+This project studies evidence retrieval on SciFact~\citep{wadden2020scifact}, using only pretrained components and a fixed fusion rule. The focus is not a new architecture or a state-of-the-art system, but a small, reproducible comparison of retrieval methods under changes in query wording. A separate gold-evidence verification experiment examines the behavior of pretrained natural language inference (NLI) models when document retrieval is not the source of error.
 
 \section{Reference Work and Research Question}
-SciFact~\cite{wadden2020scifact} pairs scientific claims with abstracts that may contain supporting or contradicting evidence.
-Each annotated claim provides evidence labels and rationale sentence indices.
-The accompanying paper frames claim verification as retrieval followed by reasoning over retrieved abstracts.
-Our experiments follow that framing at a small scale: first retrieve candidate abstracts, then inspect an independent verification baseline on gold evidence.
 
-Our research question is:
-\emph{How robust are lexical, dense and hybrid retrieval methods to lexical variation in scientific fact-checking?}
+SciFact pairs scientific claims with scientific abstracts, rationale sentence indices, and support or contradiction labels~\citep{wadden2020scifact}. Its task frames verification as evidence retrieval and reasoning over scientific text. Our project follows the retrieval--verification distinction, but does not reproduce the full SciFact pipeline or evaluate a complete claim-level fact-checker.
 
-We treat paraphrasing as a controlled form of lexical variation: the intended factual meaning is kept, while surface wording changes.
-This is a narrower question than full end-to-end fact-checking, but it isolates a failure mode that matters in practice when users rephrase scientific claims.
+BM25 is an established probabilistic lexical ranking method~\citep{robertson2009bm25}. Sentence embeddings, by contrast, enable semantic comparison of independently encoded texts~\citep{reimers2019sentencebert}. We compare these signals directly and combine their scores without tuning a new model.
+
+Our main research question is: \emph{How robust are lexical, dense and hybrid retrieval methods to wording variation in scientific fact-checking?} We use paraphrasing as a controlled attempt to vary surface form while preserving factual content. A secondary question is how much a pretrained NLI verifier benefits from a larger checkpoint and from restricting predictions to labels actually present in a gold-evidence setting.
 
 \section{Methodology}
-\subsection{Dataset}
-We use the SciFact corpus of $5{,}183$ abstracts.
-Final retrieval evaluation uses development claims with non-empty evidence annotations ($n=188$).
-Claims without evidence are excluded because they do not provide gold documents for retrieval metrics.
-Documents are represented as title concatenated with abstract text for all retrievers, so lexical and dense methods operate over the same document string.
 
-\subsection{BM25}
-BM25 is the lexical baseline.
-Queries and documents are lowercased and split with a simple alphanumeric tokenizer.
-No stemming, lemmatization or stopword removal is applied.
+\subsection{Data and evaluation units}
+We use the SciFact corpus of 5,183 scientific abstracts. The development split contains 300 claims; we evaluate retrieval on the 188 claims with non-empty annotated evidence. The other claims lack gold evidence documents for these retrieval metrics. Of the 188 eligible claims, 178 have one gold document and 10 have two or more. Both retrievers receive the same document representation: the title concatenated with the abstract.
 
-\subsection{Dense retrieval}
-We encode title+abstract with the pretrained Sentence-Transformers model
-\texttt{sentence-transformers/all-MiniLM-L6-v2}\footnote{\texttt{sentence-transformers/all-MiniLM-L6-v2} is a pretrained Sentence-BERT model~\cite{reimers2019sentencebert} that maps sentences and short paragraphs to dense embeddings for semantic similarity and semantic search.}
-Embeddings are L2-normalized and ranked by cosine similarity.
-The encoder is not fine-tuned on SciFact.
+All final evaluations use development data. The retrievers are not fine-tuned, and the hybrid mixing weight is fixed. The labeled verification experiment uses evidence annotations as its unit, so a claim may appear more than once if it has several annotated rationales.
 
-\subsection{Hybrid retrieval}
-For each query we min--max normalize BM25 scores and dense scores independently to $[0,1]$, then combine them as
+\subsection{Lexical, dense and hybrid retrieval}
+
+\paragraph{BM25.}
+We apply BM25 with lowercased alphanumeric tokens and default parameters from the \texttt{rank-bm25} implementation. There is no stemming, lemmatization or stopword removal. BM25 aggregates query-token matches, giving more importance to informative terms while accounting for term frequency saturation and document length. It therefore supplies a useful signal for exact scientific names and terminology.
+
+\paragraph{Dense retrieval.}
+We encode the claim and document text separately using the pretrained \texttt{all-MiniLM-L6-v2} Sentence-Transformers checkpoint.\footnote{\href{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}{MiniLM checkpoint model card}.} The model represents text as a dense vector. We L2-normalize embeddings, so their dot product equals cosine similarity. Documents are ranked in decreasing similarity to the query vector; embeddings are cached for reuse. The encoder is not adapted to SciFact.
+
+\paragraph{Hybrid retrieval.}
+For each query, BM25 and dense scores are min--max normalized independently over the corpus. The combination is
 \begin{equation}
-\label{eq:hybrid}
-s_{\text{hybrid}} = 0.5\,s_{\text{BM25}}^{\text{norm}} + 0.5\,s_{\text{dense}}^{\text{norm}}.
+s_{\mathrm{hybrid}}(q,d)=
+0.5\,\widehat{s}_{\mathrm{BM25}}(q,d)+
+0.5\,\widehat{s}_{\mathrm{dense}}(q,d).
 \end{equation}
-The mixing weight $\alpha=0.5$ in Equation~\ref{eq:hybrid} implements an equal contribution from both retrievers.
-The equal weight was fixed before evaluating on the development set.
-We deliberately avoided tuning $\alpha$ on DEV in order to keep the comparison simple and reduce the risk of adapting the hybrid specifically to the evaluation set.
+The mixing weight $\alpha=0.5$ is fixed rather than selected on development results. The final ordering is obtained by sorting the combined scores.
 
-\subsection{Metrics}
-We report Recall@$\{1,5,10\}$ and Mean Reciprocal Rank (MRR).
-Recall@$k$ is the fraction of claims for which at least one gold evidence document appears among the top~$k$ retrieved documents; it therefore asks a coverage question: did the retriever surface a relevant abstract early enough?
-MRR averages, over claims, the reciprocal of the rank of the first relevant document.
-Compared with Recall@$k$, MRR is more sensitive to how close the first hit is to rank~1, even when that hit already falls inside a fixed cutoff such as $k=5$ or $k=10$.
+\subsection{Evaluation metrics}
+
+Let $G_q$ be the set of annotated gold documents for claim $q$ and $T_k(q)$ its first $k$ retrieved documents. For each eligible claim,
+\begin{align}
+\mathrm{Hit@}k(q) &= \mathbb{1}[G_q\cap T_k(q)\ne\varnothing],\\
+\mathrm{Recall@}k(q) &= \frac{|G_q\cap T_k(q)|}{|G_q|}.
+\end{align}
+We average both across claims for $k\in\{1,5,10\}$. A hit measures whether at least one gold document is present; recall measures the fraction of all gold documents found. The two coincide for singleton gold sets. Mean Reciprocal Rank (MRR) averages $1/r_q$, where $r_q$ is the rank of the first gold document (zero contribution if none is retrieved). Earlier project outputs called the binary hit metric Recall@K; here the two definitions are distinguished.
 
 \subsection{Paraphrase stress test}
-We deterministically select the first $100$ development claims with evidence and rewrite each claim so that the intended meaning is preserved while the wording changes.
-Paraphrases were generated with assistance from OpenAI ChatGPT and then used as alternative queries against the same gold documents.
+We deterministically select the first 100 development claims with evidence. The initial alternative queries were generated with ChatGPT assistance, aiming to retain meaning while changing the wording. The same gold document IDs are used for each original/paraphrased pair; the corpus and retrieval settings are unchanged.
 
-\subsection{Verification}
-Verification is evaluated independently of retrieval, using SciFact gold evidence.
-We apply the pretrained cross-encoder
-\texttt{cross-encoder/nli-deberta-v3-small}\footnote{\texttt{cross-encoder/nli-deberta-v3-small} is a DeBERTa-v3 cross-encoder trained for natural language inference on SNLI and MultiNLI. It outputs scores for contradiction, entailment and neutral.}
-and map entailment$\rightarrow$SUPPORT and contradiction$\rightarrow$CONTRADICT.
-Predictions outside these mappings are treated as NEUTRAL.
-The development set contains $338$ evidence examples ($216$ SUPPORT, $122$ CONTRADICT).
+After inspecting the initial results, we conducted a separate AI-assisted review of all 100 pairs for potential changes in numerical precision, terminology, modality, causal strength or scope. Eighteen paraphrases were conservatively revised and 82 left unchanged. For example, an initial paraphrase had replaced \emph{acute myocardial injury} with \emph{acute myocardial infarction} (claim 521). The original queries, IDs and gold documents are unchanged. The earlier and reviewed paraphrases are both retained in the repository. This is a post-hoc sensitivity check, not an independent blinded annotation study.
+
+\subsection{Gold-evidence verification}
+
+We compare two off-the-shelf Sentence-Transformers NLI cross-encoders: \texttt{nli-deberta-v3-small} and \texttt{nli-deberta-v3-base}. Both checkpoint model cards describe training on SNLI and MultiNLI.\footnote{Model cards: \href{https://huggingface.co/cross-encoder/nli-deberta-v3-small}{DeBERTa small} and \href{https://huggingface.co/cross-encoder/nli-deberta-v3-base}{DeBERTa base}.}
+For every eligible evidence annotation we concatenate its gold rationale sentences as the premise and use the claim as the hypothesis. Entailment maps to SUPPORT and contradiction to CONTRADICT; the remaining prediction is NEUTRAL. We checked the model label mapping and its behavior on simple example pairs before comparison.
+
+The development evaluation contains 338 annotations: 216 SUPPORT and 122 CONTRADICT. We test two decision rules from the same NLI output scores:
+\begin{itemize}
+\setlength\itemsep{0pt}
+\item \textbf{Three-way:} select the highest-scoring label among SUPPORT, CONTRADICT and NEUTRAL.
+\item \textbf{Binary:} select the higher of the SUPPORT and CONTRADICT scores, excluding NEUTRAL.
+\end{itemize}
+The binary experiment is meaningful only under the assumption that an annotated supporting or contradicting rationale is already available. It cannot evaluate evidence absence or realistic unknown claims. As a trivial comparison, a constant classifier always predicts SUPPORT.
+
+We report accuracy and macro-F1 over the two gold labels. A NEUTRAL prediction counts as an error for accuracy and as a missed gold label for its class F1. No NLI model is fine-tuned on SciFact.
 
 \section{Results and Discussion}
+
 \subsection{Development retrieval}
-Table~\ref{tab:dev} and Figure~\ref{fig:dev} summarize retrieval on the $188$ annotated development claims.
-Hybrid is best on all metrics.
-BM25 outperforms the untuned MiniLM dense retriever, especially at Recall@1 ($0.7021$ vs.\ $0.6277$).
-Hybrid improves further to Recall@1~$=$~$0.7713$ and MRR~$=$~$0.8419$.
-The gap is smaller at deeper cutoffs, but Hybrid still leads at Recall@10 ($0.9628$), indicating that the equal-weight fusion helps both early precision and broader coverage on this development set.
+
+Tables~\ref{tab:devhit} and~\ref{tab:devrecall} report both definitions on all 188 eligible claims. The untuned lexical baseline outperforms MiniLM on the reported metrics, while equal-weight fusion improves every reported cutoff and MRR. Hybrid achieves Hit@1 $=0.7713$, against $0.7021$ for BM25 and $0.6277$ for dense retrieval.
 
 \begin{table}[t]
 \centering
 \small
-\caption{SciFact DEV retrieval ($n=188$ claims with evidence).}
-\label{tab:dev}
-\begin{tabular}{lcccc}
+\caption{DEV retrieval: mean Hit@K and MRR ($n=188$).}
+\label{tab:devhit}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrr}
 \toprule
-Retriever & R@1 & R@5 & R@10 & MRR \\
+Retriever & H@1 & H@5 & H@10 & MRR \\
 \midrule
-BM25   & 0.7021 & 0.8989 & 0.9362 & 0.7842 \\
-Dense  & 0.6277 & 0.8777 & 0.9202 & 0.7354 \\
-Hybrid & \textbf{0.7713} & \textbf{0.9362} & \textbf{0.9628} & \textbf{0.8419} \\
+BM25   & .7021 & .8989 & .9362 & .7842 \\
+Dense  & .6277 & .8777 & .9202 & .7354 \\
+Hybrid & \textbf{.7713} & \textbf{.9362} & \textbf{.9628} & \textbf{.8419} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\small
+\caption{DEV document Recall@K (mean over claims).}
+\label{tab:devrecall}
+\begin{tabular}{lrrr}
+\toprule
+Retriever & R@1 & R@5 & R@10 \\
+\midrule
+BM25   & .6857 & .8794 & .9211 \\
+Dense  & .6126 & .8685 & .9117 \\
+Hybrid & \textbf{.7482} & \textbf{.9180} & \textbf{.9548} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{../outputs/figures/01_dev_retrieval.png}
-\caption{Development retrieval performance for BM25, Dense and Hybrid.}
+\includegraphics[width=\linewidth]{figures/dev_retrieval.pdf}
+\caption{DEV retrieval at rank 5. Hit and document recall differ because some claims have multiple gold documents.}
 \label{fig:dev}
 \end{figure}
 
+The advantage of hybrid remains when evaluating the stricter document recall measure: at rank 5 it retrieves a mean of 91.80\% of the annotated gold documents (macro-averaged per claim), compared with 87.94\% for BM25 and 86.85\% for dense. Figure~\ref{fig:dev} illustrates the distinction between finding at least one gold abstract and recovering all annotated abstracts. The higher MRR also indicates better early ranking of the first gold document.
+
 \subsection{Paraphrase robustness}
-Table~\ref{tab:stress} and Figure~\ref{fig:stress} report Recall@5 on original vs.\ paraphrased claims for the $100$-claim stress set.
-BM25 drops from $0.91$ to $0.87$.
-Dense rises from $0.85$ to $0.89$ in this sample.
-Hybrid stays at $0.96$ for both versions.
-We interpret the dense increase cautiously: it indicates greater robustness to rewording in this sample, not a general claim that paraphrasing improves dense retrieval.
+
+The main stress-test comparison is summarized in Table~\ref{tab:stress} and Figure~\ref{fig:stress}. Initial paraphrasing reduces BM25 Hit@5 by four percentage points ($0.91$ to $0.87$), while dense gains four points ($0.85$ to $0.89$). Hybrid has the highest absolute Hit@5 and maintains $0.96$. On the reviewed version, BM25 and dense keep the same Hit@5 as for the initial paraphrases, while hybrid drops by one point to $0.95$ and remains the strongest method. MRR remains highest for hybrid on all three query sets.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Stress-test Recall@5 ($n=100$).}
+\caption{Stress test on the same 100 claims. Initial and reviewed refer to the two paraphrase versions.}
 \label{tab:stress}
-\begin{tabular}{lcc}
+\begin{tabular}{lrrr}
 \toprule
-Retriever & Original & Paraphrased \\
+Retriever & Original & Initial & Reviewed \\
 \midrule
-BM25   & 0.91 & 0.87 \\
-Dense  & 0.85 & 0.89 \\
-Hybrid & 0.96 & 0.96 \\
+\multicolumn{4}{l}{\emph{Hit@5}} \\
+BM25   & .91 & .87 & .87 \\
+Dense  & .85 & .89 & .89 \\
+Hybrid & \textbf{.96} & \textbf{.96} & \textbf{.95} \\
+\midrule
+\multicolumn{4}{l}{\emph{MRR}} \\
+BM25   & .8132 & .7849 & .8022 \\
+Dense  & .7391 & .7529 & .7528 \\
+Hybrid & \textbf{.8736} & \textbf{.8522} & \textbf{.8501} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{../outputs/figures/02_paraphrase_robustness.png}
-\caption{Recall@5 on original vs.\ paraphrased claims.}
+\includegraphics[width=\linewidth]{figures/stress_comparison.pdf}
+\caption{Hit@5 for original queries, initial AI-assisted paraphrases and the reviewed version. The vertical axis is zoomed to show differences.}
 \label{fig:stress}
 \end{figure}
 
-Claim-level transitions at Recall@5 reinforce this picture.
-BM25 loses $7$ claims after paraphrasing (hit$\rightarrow$miss), Dense loses only $1$, and Hybrid loses $2$.
-On paraphrased queries, BM25 misses while Dense succeeds in $9$ cases, and Dense misses while BM25 succeeds in $7$ cases.
-There are $0$ cases where both BM25 and Dense miss but Hybrid succeeds at rank~$5$.
-Although the sample is small, the asymmetric BM25/Dense failures indicate that lexical and semantic retrieval capture partially complementary signals.
-The hybrid method benefits from combining these scores and improves ranking overall, although at Recall@5 it does not recover any case in which both individual retrievers fail.
-In other words, Hybrid mainly consolidates cases already solved by at least one constituent retriever, rather than creating new Recall@5 successes from double failures in this sample.
+These results support the limited conclusion that dense retrieval is less affected by rewording than BM25 at the chosen cutoff in this sample. The increase does not imply paraphrasing generally improves dense search: some individual queries deteriorate, and the selection is not random. The review slightly changes early ranking results (for example BM25 MRR increases relative to the initial paraphrases) without changing the order of methods at Hit@5 and MRR. This supports the qualitative robustness of the original comparison, rather than proving equivalence of all paraphrases.
 
-\subsection{Verification}
-On gold evidence, the off-the-shelf NLI verifier obtains accuracy $0.3580$ and macro-F1 $0.5143$.
-Of $338$ predictions, $191$ are NEUTRAL.
-Table~\ref{tab:conf} and Figure~\ref{fig:conf} report the $2\times 3$ confusion matrix over gold SUPPORT/CONTRADICT and predicted SUPPORT/CONTRADICT/NEUTRAL.
-Most SUPPORT evidence is mapped to NEUTRAL ($139/216$), and a substantial fraction of CONTRADICT evidence is also neutralized ($52/122$).
-True label flips between SUPPORT and CONTRADICT are less frequent than collapses into NEUTRAL.
-The large number of NEUTRAL predictions may reflect a mismatch between the general-purpose NLI training data and scientific evidence, as well as difficulties with numerical comparisons and indirect inference.
-Since no domain-adapted verifier is evaluated, this explanation should be interpreted as a hypothesis rather than a causal conclusion.
+On the initial paraphrases, BM25 loses seven Hit@5 successes and gains three, dense loses one and gains five, and hybrid loses two and gains two. In nine cases BM25 misses but dense succeeds, while in seven cases dense misses but BM25 succeeds. No initial paraphrase is recovered at rank 5 by hybrid when both constituent methods fail. The hybrid appears to consolidate complementary successes rather than create entirely new successes in this sample.
+
+\subsection{Verification on gold evidence}
+
+Table~\ref{tab:verify} and Figure~\ref{fig:verify} compare the two models under the two decision rules. The constant SUPPORT baseline obtains accuracy $0.6391$ but macro-F1 only $0.3899$, reflecting its inability to recognize contradictions.
+
+The small model's three-way accuracy is $0.3580$ and its macro-F1 is $0.5143$. It predicts NEUTRAL in 191 out of 338 examples, including 139 SUPPORT and 52 CONTRADICT annotations (Table~\ref{tab:conf}). The base model improves both three-way metrics, but still predicts NEUTRAL in 168 examples. This demonstrates that simply using a larger general-purpose model does not resolve the neutral-prediction issue on annotated scientific evidence.
 
 \begin{table}[t]
 \centering
 \small
-\caption{Verifier confusion counts on DEV gold evidence.}
-\label{tab:conf}
-\begin{tabular}{lccc}
+\setlength{\tabcolsep}{4pt}
+\caption{Gold-evidence verification (338 annotations). Macro-F1 averages SUPPORT and CONTRADICT.}
+\label{tab:verify}
+\begin{tabular}{lrrr}
 \toprule
-Gold $\backslash$ Pred. & SUPPORT & CONTRADICT & NEUTRAL \\
+Method & Acc. & Macro-F1 & Neutral \\
 \midrule
-SUPPORT    & 55 & 22 & 139 \\
-CONTRADICT &  4 & 66 &  52 \\
+Always SUPPORT & .6391 & .3899 & 0 \\
+Small (3-way) & .3580 & .5143 & 191 \\
+Small (binary) & .6686 & .6685 & 0 \\
+Base (3-way) & .4556 & .6250 & 168 \\
+Base (binary) & \textbf{.8018} & \textbf{.7988} & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{../outputs/figures/03_verifier_confusion.png}
-\caption{Verifier confusion matrix on DEV gold evidence (gold rows: SUPPORT, CONTRADICT; predicted columns: SUPPORT, CONTRADICT, NEUTRAL).}
-\label{fig:conf}
+\includegraphics[width=\linewidth]{figures/verifier_comparison.pdf}
+\caption{Verifier comparison with fixed gold evidence. Binary and three-way rules differ in the permitted output space.}
+\label{fig:verify}
 \end{figure}
 
-\subsection{Qualitative Error Analysis}
-\label{sec:qual}
-Beyond the aggregate confusion counts, a closer look at individual predictions reveals recurring difficulties for the off-the-shelf verifier.
-The discussion below is based on qualitative examples already present in the gold-evidence development predictions.
-These examples are qualitative observations, not a formal error taxonomy.
+\begin{table}[t]
+\centering
+\small
+\caption{Small three-way verifier confusion counts. Columns: S = SUPPORT, C = CONTRADICT, N = NEUTRAL.}
+\label{tab:conf}
+\begin{tabular}{lrrr}
+\toprule
+Gold & S & C & N \\
+\midrule
+SUPPORT & 55 & 22 & 139 \\
+CONTRADICT & 4 & 66 & 52 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-One clear pattern involves numerical reasoning.
-Consider the claim ``1/2000 in UK have abnormal PrP positivity'' and evidence reporting ``493 per million''.
-Approximately 493 cases per million is close to $1/2000$ (about $1/2028$), so the two statements are numerically almost equivalent.
-SciFact labels the relation as SUPPORT, yet the NLI model predicted CONTRADICT.
-This suggests that establishing numerical equivalence across different surface forms remains difficult for the verifier, even when the annotated scientific relation is supportive.
+Restricting predictions to the two gold classes raises accuracy to $0.6686$ for small and $0.8018$ for base. The latter correctly classifies 271 of the 338 annotations, versus 154 for base three-way, and achieves macro-F1 $0.7988$. Importantly, the binary rule cannot abstain on insufficient evidence. This improvement is therefore a conditional result reflecting both model behavior and the restricted label space, not an estimate of real-world fact-checking accuracy.
 
-A second pattern is indirect scientific inference.
-Some evidence sentences support or contradict a claim only after connecting causal, mechanistic or comparative relations, rather than by restating the claim with similar wording.
-In those cases the verifier often predicts NEUTRAL, even though SciFact annotates SUPPORT or CONTRADICT.
-The frequent collapse into NEUTRAL is therefore not only a calibration issue: it also reflects cases where the evidential link is scientifically valid but lexically indirect.
+\section{Qualitative Error Analysis}
 
-A third pattern contrasts explicit and indirect evidence within the same claim.
-For the ADAR1/Dicer claim, one evidence sentence states that ADAR1 forms a complex with Dicer and was predicted NEUTRAL.
-Another evidence sentence explicitly states that ADAR1 increases pre-miRNA cleavage by Dicer and was correctly predicted SUPPORT.
-Explicit mention of the claimed functional effect therefore appears easier for the verifier than evidence that only establishes a related molecular interaction.
-Together with Table~\ref{tab:conf} and Figure~\ref{fig:conf}, these observations help explain why verification remains substantially harder than retrieval in this project.
+\subsection{Lexical and semantic complementarity}
+We inspect selected failures from the initial paraphrase stress set. Cases are selected deterministically by claim ID within retrieval outcome groups, rather than chosen solely because they favor one method.
 
-\section{Limitations}
-Results are limited to SciFact and to $100$ paraphrases.
-The stress set consists of the first 100 eligible development claims rather than a random sample, which may introduce selection bias.
-The paraphrases were AI-assisted and not independently human-annotated for semantic equivalence.
-MiniLM was used without scientific-domain fine-tuning, and hybrid $\alpha$ was fixed at $0.5$.
-The verifier is an off-the-shelf NLI model without domain adaptation.
-Verification is evaluated at the evidence-annotation level, so the same claim may contribute multiple examples.
-We therefore do not draw causal conclusions about why individual retrievers succeed or fail on particular claims.
+\paragraph{Rephrasing (claim 183).}
+The original assertion about bone marrow cells contributing to adult macrophage compartments was rewritten using \emph{adult macrophage populations} and \emph{bone-marrow-derived cells}. BM25 fails to find a gold document in the top five, whereas dense retrieves the annotated article about tissue-resident macrophages at rank one and hybrid succeeds at rank five. Differences in wording and phrase structure are plausible factors in the lexical failure. We cannot isolate causality from one ranking.
+
+\paragraph{Technical entity matching (claim 70).}
+The paraphrased claim mentions PPM1D and p53. BM25 retrieves an annotated article about PPM1D mutations in brainstem gliomas in first position, while dense ranks a p53-mediated tumour suppression article first and misses both gold abstracts at rank five. Hybrid also retrieves the PPM1D article first. This example illustrates the value of retaining exact technical tokens.
+
+\paragraph{Shared retrieval failures (claims 431 and 475).}
+All three methods miss the gold document at rank five for these two initial queries. For claim 431, the gold article focuses on FOXO regulation by SIRT1, while top-ranked alternatives concern oxidative stress and related neuronal mechanisms. Claim 475 is a broad assertion about glycolysis, whereas its gold article concerns glycolysis in axonal transport. Such results show that topical similarity does not necessarily identify the particular annotated evidence. Non-gold documents are not necessarily scientifically irrelevant; the metric uses SciFact annotations as the reference.
+
+\subsection{Verification failure modes}
+
+A numerical example concerns the claim of 1 in 2,000 people in the UK with abnormal PrP positivity and evidence reporting 493 per million. These rates are close ($1/2000=500$ per million), yet the original small verifier predicted CONTRADICT for annotated SUPPORT evidence. This illustrates the potential difficulty of comparing numerical expressions that use different scales.
+
+In an error of the base binary verifier (claim 3), the claim refers to the 1,000 Genomes Project and rare variants with greater penetrance. The gold evidence describes rare variants and synthetic associations without explicitly naming the project. The base three-way model predicts NEUTRAL; its binary prediction is CONTRADICT rather than the gold SUPPORT. Indirect evidence and missing context are plausible sources of difficulty.
+
+For another base binary error (claim 183), evidence about host macrophages expanding when donor macrophage development is compromised is annotated CONTRADICT for the claim that bone marrow cells contribute to adult macrophage compartments. Both decision rules predict SUPPORT. Overlap in terminology does not settle the direction of the biological inference.
+
+Finally, for claim 48 about 1,000 asymptomatic UK vCJD carriers, a prevalence estimate of 493 per million is annotated CONTRADICT. The base three-way prediction is NEUTRAL, whereas the binary prediction is correctly CONTRADICT. The example may involve numerical comparisons using different denominators; the forced decision alone does not demonstrate that the model performed that calculation.
+
+These are qualitative illustrations, not a counted taxonomy or a causal diagnosis. They indicate why retrieving annotated evidence does not, by itself, solve scientific inference.
+
+\section{Limitations and Reproducibility}
+
+The study is limited to SciFact development data and 100 non-randomly selected paraphrases. The initial paraphrases and their post-hoc review were AI-assisted and not independently human-annotated for equivalence. The reviewed analysis is a sensitivity check performed after the original results were known. No significance testing is reported, and differences in this small sample should not be generalized to all paraphrases.
+
+The retrieval methods use a simple tokenizer, an untuned general-purpose dense encoder and a fixed hybrid weight. Scientific symbols, specialized vocabulary and encoder input-length limitations may affect performance. We do not measure those effects separately. Gold annotations may not cover all relevant scientific evidence, so retrieval scores represent agreement with the benchmark rather than absolute relevance.
+
+The verification experiment is at the evidence-annotation level, not the claim or document level. It excludes claims without annotated evidence, and no scientific-domain fine-tuning or end-to-end verification is evaluated. Binary predictions assume that the given rationale supports or contradicts the claim; a full system would need to select evidence and handle unknown cases as well. The majority baseline and binary rule should therefore not be interpreted outside this conditional evaluation.
+
+Code, report sources, both stress-query versions and an explicit review log are available in the \href{https://github.com/paupedrejon/nlp-final-project}{public GitHub repository}. The README includes data download, model setup and experiment commands. The figure-generation script uses a recorded summary of the reported aggregate results; the evaluation scripts regenerate per-example predictions. Model downloads and cached corpus embeddings are reused between runs.
 
 \section{Conclusion}
-Hybrid retrieval gives the strongest overall development performance on SciFact.
-In the $100$-claim paraphrase sample, dense retrieval is more robust to lexical variation than BM25, while hybrid remains stable at high Recall@5.
-Verification with an untuned NLI model remains substantially harder than retrieval and is dominated by NEUTRAL predictions.
-Qualitative inspection further suggests that numerical comparisons and indirect scientific wording are recurring obstacles for the verifier, reinforcing that retrieval quality alone does not solve scientific claim verification.
 
-\section{AI Usage Disclaimer}
-OpenAI ChatGPT was used for project planning, explanations, drafting support and paraphrase generation.
-Cursor AI, using its automatic model selection, was used for code implementation and refactoring.
-All experimental code was executed and the reported results were inspected by the student.
-Generated material was reviewed and integrated by the student before inclusion in this report.
+On SciFact development data, hybrid retrieval consistently outperforms BM25 and MiniLM using both Hit@K and conventional document recall. Dense and lexical ranking have complementary strengths in the paraphrase stress test. The post-hoc review of 18 paraphrases preserves the main conclusions: dense Hit@5 is higher on reworded queries than on original ones in this sample, BM25 degrades at that cutoff, and hybrid remains strongest overall.
 
-\clearpage
+Separately, NLI verification on annotated evidence is limited by frequent NEUTRAL predictions. A larger checkpoint improves conventional three-way evaluation, and forced binary prediction achieves substantially higher performance in the restricted gold-evidence setting. Examples involving numerical expressions, scientific entities and indirect evidence emphasize that effective retrieval and reliable verification remain distinct challenges.
+
+\section*{AI Usage Disclaimer}
+OpenAI ChatGPT was used for project planning, explanations, drafting and refactoring code, initial paraphrase generation, post-hoc paraphrase review, and report preparation. Cursor AI (automatic model selection) was used for the earlier code implementation and refactoring. Exact assistant model versions for the historical sessions were not recorded. The experiments were executed locally by the author, who inspected the reported terminal outputs. The AI-assisted review is not an independent human annotation of semantic equivalence. The reported experimental values are derived from those runs, not generated estimates.
+
 \bibliographystyle{plainnat}
 \bibliography{references}
 

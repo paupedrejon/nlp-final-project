@@ -1,0 +1,21 @@
+{
+  "provenance": "Rounded aggregate metrics transcribed from the author's terminal outputs. The evaluation scripts regenerate per-example predictions.",
+  "dev": {
+    "BM25": {"hit": [0.7021,0.8989,0.9362], "recall": [0.6857,0.8794,0.9211], "mrr": 0.7842},
+    "Dense": {"hit": [0.6277,0.8777,0.9202], "recall": [0.6126,0.8685,0.9117], "mrr": 0.7354},
+    "Hybrid": {"hit": [0.7713,0.9362,0.9628], "recall": [0.7482,0.9180,0.9548], "mrr": 0.8419}
+  },
+  "stress": {
+    "versions": ["Original", "Initial paraphrase", "Reviewed paraphrase"],
+    "BM25": {"hit5": [0.91,0.87,0.87], "mrr": [0.8132,0.7849,0.8022]},
+    "Dense": {"hit5": [0.85,0.89,0.89], "mrr": [0.7391,0.7529,0.7528]},
+    "Hybrid": {"hit5": [0.96,0.96,0.95], "mrr": [0.8736,0.8522,0.8501]}
+  },
+  "verification": {
+    "Always SUPPORT": {"accuracy": 0.6391, "macro_f1": 0.3899, "neutral": 0},
+    "Small (3-way)": {"accuracy": 0.3580, "macro_f1": 0.5143, "neutral": 191},
+    "Small (binary)": {"accuracy": 0.6686, "macro_f1": 0.6685, "neutral": 0},
+    "Base (3-way)": {"accuracy": 0.4556, "macro_f1": 0.6250, "neutral": 168},
+    "Base (binary)": {"accuracy": 0.8018, "macro_f1": 0.7988, "neutral": 0}
+  }
+}

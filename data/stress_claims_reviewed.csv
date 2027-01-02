@@ -1,0 +1,101 @@
+claim_id,original_claim,paraphrased_claim
+3,"1,000 genomes project enables mapping of genetic sequence variation consisting of rare variants with larger penetrance effects than common variants.","The 1,000 Genomes Project makes it possible to map rare genetic variants that have larger penetrance effects than common variants."
+5,1/2000 in UK have abnormal PrP positivity.,"Abnormal PrP positivity is found in one out of every 2,000 people in the UK."
+42,A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.,"Among people homozygous for the alpha (+)-thalassemia trait, a high microerythrocyte count increases susceptibility to severe anemia."
+48,"A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.","There are 1,000 people in the UK who are asymptomatic carriers of vCJD infection."
+49,ADAR1 binds to Dicer to cleave pre-miRNA.,"For cleavage of pre-miRNA, ADAR1 binds to Dicer."
+50,AIRE is expressed in some skin tumors.,Some skin tumors express AIRE.
+51,ALDH1 expression is associated with better breast cancer outcomes.,Expression of ALDH1 is linked to more favorable outcomes in breast cancer.
+53,ALDH1 expression is associated with poorer prognosis in breast cancer.,Breast cancer patients with ALDH1 expression tend to have a worse prognosis.
+54,AMP-activated protein kinase (AMPK) activation increases inflammation-related fibrosis in the lungs.,Activating AMP-activated protein kinase (AMPK) promotes lung fibrosis associated with inflammation.
+56,APOE4 expression in iPSC-derived neurons increases AlphaBeta production and tau phosphorylation causing GABA neuron degeneration.,"In iPSC-derived neurons, expression of APOE4 increases AlphaBeta production and tau phosphorylation, leading to degeneration of GABA neurons."
+57,"APOE4 expression in iPSC-derived neurons increases AlphaBeta production and tau phosphorylation, delaying GABA neuron degeneration.","In iPSC-derived neurons, expression of APOE4 increases AlphaBeta production and tau phosphorylation, thereby delaying GABA neuron degeneration."
+70,Activation of PPM1D suppresses p53 function.,Activating PPM1D inhibits the function of p53.
+100,All hematopoietic stem cells segregate their chromosomes randomly.,Chromosome segregation occurs randomly in every hematopoietic stem cell.
+113,Angiotensin converting enzyme inhibitors are associated with increased risk for functional renal insufficiency.,Use of angiotensin-converting enzyme inhibitors is linked to a higher risk of functional renal insufficiency.
+115,Anthrax spores can be disposed of easily after they are dispersed.,"Once dispersed, anthrax spores can be removed or disposed of without much difficulty."
+118,Antibiotic induced alterations in the gut microbiome reduce resistance against Clostridium difficile,Changes to the gut microbiome caused by antibiotics lower resistance to Clostridium difficile.
+124,Antiretroviral therapy reduces rates of tuberculosis across a broad range of CD4 strata.,"Across many CD4 count levels, antiretroviral treatment lowers tuberculosis rates."
+129,Articles published in open access format are less likely to be cited than traditional journals.,Open-access articles are less likely to receive citations than articles in traditional journals.
+130,Articles published in open access format are more likely to be cited than traditional journals.,Open-access articles have a higher likelihood of being cited than articles in traditional journals.
+133,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.","Invadopodia formation is initiated by local production of phosphatidylinositol-3,4-bisphosphate together with activation of the nonreceptor tyrosine kinase Src."
+137,Asymptomatic visual impairment screening in elderly populations does not lead to improved vision.,Screening older adults for asymptomatic visual impairment does not result in better vision.
+141,Auditory entrainment is strengthened when people see congruent visual and auditory information.,Matching visual and auditory information makes auditory entrainment stronger.
+142,Autologous transplantation of mesenchymal stem cells causes a higher rate of opportunistic infections than induction therapy with anti-interleukin-2 receptor antibodies.,"Compared with induction therapy using anti-interleukin-2 receptor antibodies, autologous mesenchymal stem cell transplantation causes a higher rate of opportunistic infections."
+143,Autologous transplantation of mesenchymal stem cells causes fewer opportunistic infections than induction therapy with anti-interleukin-2 receptor antibodies.,"Compared with anti-interleukin-2 receptor antibody induction therapy, autologous mesenchymal stem cell transplantation results in fewer opportunistic infections."
+146,Autologous transplantation of mesenchymal stem cells has lower rates of rejection than induction therapy with anti-interleukin-2 receptor antibodies.,Rejection rates are lower after autologous mesenchymal stem cell transplantation than after induction therapy with anti-interleukin-2 receptor antibodies.
+148,Autophagy declines in aged organisms.,The level of autophagy decreases as organisms age.
+163,Bariatric surgery has a positive impact on mental health.,Bariatric surgery positively affects mental health.
+171,Basophils counteract disease development in patients with systemic lupus erythematosus (SLE).,"In patients with systemic lupus erythematosus, basophils counteract the development of the disease."
+179,Birth-weight is positively associated with breast cancer.,Higher birth weight is associated with a greater risk of breast cancer.
+180,Blocking the interaction between TDP-43 and respiratory complex I proteins ND3 and ND6 leads to increased TDP-43-induced neuronal loss.,Preventing TDP-43 from interacting with the complex I proteins ND3 and ND6 increases neuronal loss caused by TDP-43.
+183,Bone marrow cells contribute to adult macrophage compartments.,Adult macrophage compartments receive contributions from bone marrow cells.
+185,Breast cancer development is determined exclusively by genetic factors.,Only genetic factors determine whether breast cancer develops.
+208,CHEK2 is not associated with breast cancer.,There is no association between CHEK2 and breast cancer.
+212,CR is associated with higher methylation age.,CR is linked to an increased methylation age.
+216,CX3CR1 on the Th2 cells impairs T cell survival,Expression of CX3CR1 on Th2 cells reduces T-cell survival.
+217,CX3CR1 on the Th2 cells promotes T cell survival,CX3CR1 on Th2 cells enhances the survival of T cells.
+218,CX3CR1 on the Th2 cells promotes airway inflammation.,CX3CR1 expression on Th2 cells increases inflammation in the airways.
+219,CX3CR1 on the Th2 cells suppresses airway inflammation.,CX3CR1 on Th2 cells reduces airway inflammation.
+230,Carriers of the alcohol aldehyde dehydrogenase deficiency mutation drink less that non-carries.,People carrying the alcohol aldehyde dehydrogenase deficiency mutation consume less alcohol than non-carriers.
+233,Cell autonomous sex determination in somatic cells does not occur in Galliformes.,Somatic cells in Galliformes do not show cell-autonomous sex determination.
+236,Cell autonomous sex determination in somatic cells occurs in Passeriformes.,"In Passeriformes, sex determination in somatic cells is cell autonomous."
+239,Cellular aging closely links to an older appearance.,Cellular ageing is strongly associated with looking older.
+248,Chenodeosycholic acid treatment increases whole-body energy expenditure.,Treatment with chenodeoxycholic acid raises total-body energy expenditure.
+249,Chenodeosycholic acid treatment reduces whole-body energy expenditure.,Whole-body energy expenditure decreases following treatment with chenodeoxycholic acid.
+261,"Chronic aerobic exercise alters endothelial function, improving vasodilating mechanisms mediated by NO.",Long-term aerobic exercise changes endothelial function and improves nitric-oxide-mediated vasodilation.
+274,Combination nicotine replacement therapies with varenicline or bupropion lead to significantly higher long-term abstinence rates at 52 weeks than varenicline monotherapy.,"At 52 weeks, combining nicotine replacement therapy with varenicline or bupropion produces significantly higher long-term abstinence rates than varenicline alone."
+275,Combining phosphatidylinositide 3-kinase and MEK 1/2 inhibitors is effective at treating KRAS mutant tumors.,KRAS-mutant tumors can be effectively treated by combining phosphatidylinositide 3-kinase inhibitors with MEK 1/2 inhibitors.
+279,Commelina yellow mottle virus' (ComYMV) genome consists of 7489 baise pairs.,"The genome of Commelina yellow mottle virus (ComYMV) contains 7,489 base pairs."
+295,Crosstalk between dendritic cells (DCs) and innate lymphoid cells (ILCs) is important in the regulation of intestinal homeostasis.,Interactions between dendritic cells and innate lymphoid cells play an important role in maintaining intestinal homeostasis.
+298,Cytochrome c is released from the mitochondrial intermembrane space to cytosol during apoptosis.,"During apoptosis, cytochrome c moves from the mitochondrial intermembrane space into the cytosol."
+314,Deamination of cytidine to uridine on the minus strand of viral DNA results in catastrophic G-to-A mutations in the viral genome.,Deaminating cytidine into uridine on the minus strand of viral DNA induces catastrophic G-to-A mutations in the viral genome.
+327,Deletion of αvβ8 does not result in a spontaneous inflammatory phenotype.,Removing αvβ8 does not cause a spontaneous inflammatory phenotype.
+338,Dexamethasone decreases risk of postoperative bleeding.,Treatment with dexamethasone lowers the risk of bleeding after surgery.
+343,Diabetic patients with acute coronary syndrome experience increased short-term and long-term risk for bleeding events.,"Among patients with acute coronary syndrome, diabetes is associated with a higher risk of bleeding in both the short and long term."
+380,Enhanced early production of inflammatory chemokines improves viral control in the lung.,Boosting the early production of inflammatory chemokines enhances viral control in the lung.
+385,Epigenetic modulating agents (EMAs) modulate antitumor immune response in a cancer model system.,"In a cancer model, epigenetic-modulating agents alter the antitumor immune response."
+386,Errors in peripheral IV drug administration are most common during bolus administration and multiple-step medicine preparations.,Peripheral intravenous drug administration errors occur most often during bolus delivery and multistep medication preparation.
+399,Exposure to fine particulate air pollution is relate to anxiety prevalence.,Exposure to fine particulate air pollution is associated with the prevalence of anxiety.
+415,Female carriers of the Apolipoprotein E4 (APOE4) allele have increased risk for dementia.,Women carrying the APOE4 allele face a higher risk of developing dementia.
+431,FoxO3a activation in neuronal death is mediated by reactive oxygen species (ROS).,Reactive oxygen species mediate FoxO3a activation during neuronal death.
+436,Free histones are degraded by a Rad53-dependent mechanism once DNA has been replicated.,"After DNA replication, free histones are broken down through a mechanism that depends on Rad53."
+443,GATA-3 is important for hematopoietic stem cell (HSC) function.,GATA-3 plays an important role in the function of hematopoietic stem cells (HSCs).
+452,Gene expression does not vary appreciably across genetically identical cells.,Genetically identical cells show little meaningful variation in gene expression.
+475,Glycolysis is one of the primary glycometabolic pathways in cells.,One of the major metabolic pathways for glucose in cells is glycolysis.
+501,Headaches are not correlated with cognitive impairment.,There is no correlation between headaches and cognitive impairment.
+513,High cardiopulmonary fitness causes increased mortality rate.,A high level of cardiopulmonary fitness leads to a higher mortality rate.
+516,High levels of CRP reduces the risk of exacerbations in chronic obstructive pulmonary disease (COPD).,Elevated CRP levels lower the risk of exacerbations in patients with COPD.
+521,High-sensitivity cardiac troponin T (HSCT-T) dosage may not be diagnostic if the onset of symptoms occurs less than 3 hours before acute myocardial injury (AMI).,Measurement of high-sensitivity cardiac troponin T (HSCT-T) may not be diagnostic when symptom onset precedes acute myocardial injury by less than three hours.
+525,Histone demethylase recruitment and a transient decrease in histone methylation is necessary for ligand-dependent induction of transcription by nuclear receptors.,Ligand-dependent transcription by nuclear receptors requires recruitment of histone demethylase and a temporary reduction in histone methylation.
+528,Human T-lymphotropic virus type-I-associated myelopathy / tropical spastic paraparesis (HAM/TSP) patients produce Immunoglobulin G (IgG) antibodies which cross-react with an immunodominant epitope in Tax.,Patients with HAM/TSP produce IgG antibodies that cross-react with an immunodominant Tax epitope.
+532,Hyperfibrinogenemia decreases rates of femoropopliteal bypass thrombosis.,Femoropopliteal bypass thrombosis occurs less often in the presence of hyperfibrinogenemia.
+533,Hyperfibrinogenemia increases rates of femoropopliteal bypass thrombosis.,Hyperfibrinogenemia raises the rate of femoropopliteal bypass thrombosis.
+536,Hypocretin neurones induce panicprone state in rats.,Hypocretin neurons cause rats to enter a panic-prone state.
+539,Hypoglycemia increases the risk of dementia.,Low blood glucose raises the risk of dementia.
+540,Hypothalamic glutamate neurotransmission is crucial to energy balance.,Maintaining energy balance depends critically on glutamate neurotransmission in the hypothalamus.
+549,IRG1 has antiviral effects against neurotropic viruses.,IRG1 exerts antiviral activity against viruses that target the nervous system.
+569,"In adult tissue, most T cells are memory T cells.",The majority of T cells found in adult tissues are memory T cells.
+578,"In mouse models, the loss of CSF1R facilitates MOZ-TIF2-induced leuekmogenesis.","In mouse models, CSF1R loss promotes MOZ-TIF2-induced leukemogenesis."
+589,"In young and middle-aged adults, current or remote uses of ADHD medications do not increase the risk of serious cardiovascular events.","For young and middle-aged adults, either current or past ADHD medication use does not raise the risk of serious cardiovascular events."
+593,Incidence of heart failure decreased by 10% in women since 1979.,"Since 1979, the incidence of heart failure among women has fallen by 10%."
+597,Incidence rates of cervical cancer have decreased.,Rates of cervical cancer incidence have declined.
+598,Incidence rates of cervical cancer have increased due to nationwide screening programs based primarily on cytology to detect uterine cervical cancer.,Nationwide cytology-based screening programs for uterine cervical cancer have caused cervical cancer incidence rates to rise.
+613,Increased microtubule acetylation repairs LRRK2 Roc-COR domain mutation induced locomotor deficits.,Enhancing microtubule acetylation corrects locomotor deficits caused by LRRK2 Roc-COR domain mutations.
+619,Increased vessel density along with a reduction in fibrosis decreases the efficacy of chemotherapy treatments.,Greater vessel density combined with less fibrosis reduces the effectiveness of chemotherapy.
+636,"Inositol lipid 3-phosphatase PTEN converts Ptdlns(3,4)P 2 into phosphatidylinositol 4-phosphate.","PTEN, an inositol lipid 3-phosphatase, converts PtdIns(3,4)P2 to phosphatidylinositol 4-phosphate."
+641,Insomnia can be effectively treated with cognitive behavioral therapy.,Cognitive behavioral therapy is an effective treatment for insomnia.
+674,LDL cholesterol has no involvement in the development of cardiovascular disease.,The development of cardiovascular disease does not involve LDL cholesterol.
+692,Leuko-increased blood increases infectious complications in red blood cell transfusion.,Using leukocyte-enriched blood for red blood cell transfusion increases infectious complications.
+693,Leuko-reduced blood reduces infectious complications in red blood cell transfusion.,Leukocyte-reduced blood lowers the rate of infectious complications during red blood cell transfusion.
+718,Low nucleosome occupancy correlates with low methylation levels across species.,"Across species, low nucleosome occupancy is correlated with low methylation levels."
+721,Lupus-prone mice infected with curliproducing bacteria have higher autoantibody titers compared to controls.,"Compared with controls, lupus-prone mice infected by curli-producing bacteria show higher autoantibody titers."
+723,Ly49Q directs the organization of neutrophil migration to inflammation sites by regulating membrane raft functions.,"By controlling membrane raft function, Ly49Q organizes neutrophil migration toward sites of inflammation."
+728,Ly6C hi monocytes have a lower inflammatory capacity than Ly6C lo monocytes.,Ly6C-high monocytes are less inflammatory than Ly6C-low monocytes.
+729,Lymphadenopathy is observed in knockin mouse lacking the SHP-2 MAPK pathway.,Lymphadenopathy is seen in knock-in mice lacking the SHP-2 MAPK pathway.
+742,Macrolides have no protective effect against myocardial infarction.,Macrolide treatment does not protect against myocardial infarction.
+743,Macrolides protect against myocardial infarction.,Macrolide use provides protection against myocardial infarction.
+744,Macropinocytosis contributes to a cell's supply of amino acids via the intracellular uptake of protein.,Cells obtain part of their amino acid supply through macropinocytic uptake of proteins.
+756,Many proteins in human cells can be post-translationally modified at lysine residues via acetylation.,A large number of human-cell proteins can undergo post-translational acetylation at lysine residues.
+759,Mathematical models predict that using Artemisinin-based combination therapy over nongametocytocidal drugs have a dramatic impact in reducing malaria transmission.,Mathematical modelling predicts that artemisinin-based combination therapy reduces malaria transmission far more than nongametocytocidal drugs.
+770,Metastatic colorectal cancer treated with a single agent fluoropyrimidines resulted in reduced efficacy and lower quality of life when compared with oxaliplatin-based chemotherapy in elderly patients.,"In elderly patients with metastatic colorectal cancer, single-agent fluoropyrimidines are less effective and produce poorer quality of life than oxaliplatin-based chemotherapy."
